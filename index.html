@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Duplo Green — Terminal Real de Surebet & Middling no Basquete</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#020617',      // slate-950
+              panel: '#0b1120',   // slate-900+
+              card: '#0f172a',    // slate-900
+              border: '#1e293b',  // slate-800
+              hover: '#162033'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #020617;
+      color: #f1f5f9;
+    }
+    .font-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020617;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { border-color: rgba(52, 211, 153, 0.75); box-shadow: 0 0 18px rgba(16, 185, 129, 0.16); }
+      50% { border-color: rgba(52, 211, 153, 0.25); box-shadow: none; }
+    }
+    .new-alert-glow {
+      animation: pulseGlow 2.4s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Container de Toasts -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- MODAL DE AJUDA: COMO PEGAR CHAVE GRATUITA DA THE ODDS API -->
+  <div id="api-help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-terminal-panel border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-terminal-border">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          Como obter sua API Key gratuita em 30s
+        </h3>
+        <button onclick="toggleApiHelpModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p>1. Acesse <a href="https://the-odds-api.com" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-semibold hover:text-emerald-300">the-odds-api.com</a> e clique em <strong>Get API Key</strong>.</p>
+        <p>2. Selecione o plano <strong>Free (500 créditos/mês gratuitos)</strong>, informe seu e-mail e confirme o link enviado na sua caixa de entrada.</p>
+        <p>3. Copie a chave de 32 caracteres recebida no e-mail e cole no campo <strong>API Key</strong> no topo deste terminal.</p>
+        <div class="bg-slate-900 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200">
+          <strong>Dica de economia de cota:</strong> Cada liga escaneada consome 2 créditos (mercados <code>totals</code> e <code>spreads</code>). Selecione apenas as 1 ou 2 ligas que estiverem jogando no momento para maximizar sua cota gratuita.
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="toggleApiHelpModal(false)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">
+          Entendi, fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER SUPERIOR & KPIs DA BANCA -->
+  <header class="bg-terminal-panel border-b border-terminal-border sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Identidade & Status -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">RADAR DUPLO GREEN</h1>
+              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                MODO DEMONSTRAÇÃO (Dados Simulados)
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Terminal Real de Surebet &amp; Middling • Basquete Ao Vivo &amp; Pré-Live</p>
+          </div>
+        </div>
+
+        <!-- Botão Som Mobile -->
+        <button id="btn-sound-mobile" onclick="toggleSound()" class="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-all">
+          <span id="sound-icon-mobile"></span>
+          <span id="sound-text-mobile">Som</span>
+        </button>
+      </div>
+
+      <!-- KPIs Financeiros Rápidos -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 items-center">
+        <!-- Banca Atual -->
+        <div class="bg-terminal-card border border-terminal-border rounded-xl px-3 py-2 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center justify-between">
+            Banca Atual
+            <span class="text-[9px] text-emerald-400/80">(editável)</span>
+          </span>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span class="text-xs text-slate-400 font-num">R$</span>
+            <input 
+              type="number" 
+              id="header-banca-input" 
+              step="50"
+              onchange="updateBancaAtualManual(this.value)"
+              class="bg-transparent text-white font-num font-bold text-sm sm:text-base w-full focus:outline-none focus:text-emerald-400"
+            />
+          </div>
+        </div>
+
+        <!-- Lucro Líquido -->
+        <div class="bg-terminal-card border border-terminal-border rounded-xl px-3 py-2 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Lucro Líquido</span>
+          <span id="header-lucro" class="font-num font-bold text-sm sm:text-base mt-0.5 text-emerald-400">R$ 0,00</span>
+        </div>
+
+        <!-- Duplo Greens -->
+        <div class="bg-terminal-card border border-terminal-border rounded-xl px-3 py-2 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Duplo Greens</span>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="header-dg-count" class="font-num font-bold text-sm sm:text-base text-emerald-400">0</span>
+            <span class="text-[11px] text-slate-400">acertos</span>
+          </div>
+        </div>
+
+        <!-- Toggle Som Desktop -->
+        <button id="btn-sound-desktop" onclick="toggleSound()" class="hidden lg:flex items-center justify-center gap-2 h-full px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer">
+          <span id="sound-icon-desktop"></span>
+          <span id="sound-text-desktop">Alerta Sonoro: ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAINEL DE CONEXÃO REAL COM THE ODDS API v4 -->
+    <div class="bg-slate-950/90 border-t border-terminal-border">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-3">
+        
+        <!-- Linha 1: API Key + Conectar + Auto-Refresh + Telemetria -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+          
+          <!-- Input API Key + Botão Conectar -->
+          <div class="lg:col-span-5 flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <input 
+                type="password" 
+                id="api-key-input" 
+                placeholder="Cole sua API Key da The Odds API v4..."
+                oninput="saveApiKeyInput(this.value)"
+                class="w-full bg-terminal-card border border-terminal-border rounded-xl pl-3 pr-10 py-2 text-xs font-num text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+              <button type="button" onclick="toggleApiKeyVisibility()" id="btn-toggle-key" title="Mostrar/Ocultar API Key" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <button onclick="connectAndFetchSports()" id="btn-connect-api" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+              Conectar / Atualizar Ligas
+            </button>
+          </div>
+
+          <!-- Controles de Varredura & Auto-Refresh -->
+          <div class="lg:col-span-4 flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <button onclick="scanRealOdds(true)" id="btn-scan-now" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-bold text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Buscar Agora
+            </button>
+
+            <div class="flex items-center gap-1.5 bg-terminal-card border border-terminal-border rounded-xl px-2.5 py-1.5">
+              <span class="text-[10px] uppercase font-bold text-slate-400">Auto:</span>
+              <select id="auto-refresh-select" onchange="setAutoRefreshInterval(this.value)" class="bg-transparent text-xs font-num font-bold text-white focus:outline-none cursor-pointer">
+                <option value="0" class="bg-slate-900">Manual</option>
+                <option value="15" class="bg-slate-900">15s</option>
+                <option value="30" class="bg-slate-900">30s</option>
+                <option value="60" class="bg-slate-900">60s</option>
+              </select>
+              <span id="refresh-countdown" class="hidden font-num text-[11px] font-bold text-emerald-400 pl-1 border-l border-slate-700">--s</span>
+            </div>
+          </div>
+
+          <!-- Telemetria: Créditos Restantes & Última Varredura + Ajuda -->
+          <div class="lg:col-span-3 flex items-center justify-between lg:justify-end gap-3 text-[11px]">
+            <div class="flex items-center gap-3 bg-terminal-card border border-terminal-border rounded-xl px-3 py-1.5">
+              <div>
+                <span class="text-slate-500 block text-[9px] uppercase">Créditos API</span>
+                <span id="api-credits-remaining" class="font-num font-bold text-emerald-400">--</span>
+              </div>
+              <div class="h-5 w-px bg-terminal-border"></div>
+              <div>
+                <span class="text-slate-500 block text-[9px] uppercase">Última Varredura</span>
+                <span id="api-last-scan" class="font-num font-semibold text-slate-300">--:--:--</span>
+              </div>
+            </div>
+            <button onclick="toggleApiHelpModal(true)" class="text-slate-400 hover:text-emerald-400 underline text-[11px] font-medium whitespace-nowrap cursor-pointer" title="Como pegar sua chave gratuita em 30s no the-odds-api.com">
+              Ajuda API?
+            </button>
+          </div>
+        </div>
+
+        <!-- Linha 2: Seletor Dinâmico de Liga & Seletor de Região -->
+        <div id="leagues-bar" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-terminal-border/60 items-center">
+          <div class="md:col-span-7 flex items-center gap-2">
+            <label for="league-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">Liga Basquete:</label>
+            <select id="league-select" onchange="onSelectLeague(this.value)" class="w-full bg-terminal-card border border-terminal-border rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="">Carregando ligas ativas...</option>
+            </select>
+          </div>
+          <div class="md:col-span-5 flex items-center gap-2">
+            <label for="region-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">Região:</label>
+            <select id="region-select" onchange="onSelectRegion(this.value)" class="w-full bg-terminal-card border border-terminal-border rounded-xl px-3 py-1.5 text-xs font-semibold text-emerald-300 focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="eu" class="bg-slate-900">EU (2 créd/busca)</option>
+              <option value="eu,us" class="bg-slate-900">EU + US (4 créd/busca)</option>
+              <option value="eu,us,uk" class="bg-slate-900">Todas (6 créd/busca)</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ABAS DE NAVEGAÇÃO -->
+    <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-terminal-border/80 bg-terminal-panel">
+      <button onclick="switchTab('radar')" id="tab-btn-radar" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-emerald-500 text-emerald-400 whitespace-nowrap transition-colors cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        1. Radar Real &amp; Calculadora
+      </button>
+      <button onclick="switchTab('gestao')" id="tab-btn-gestao" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        2. Gestão de Banca (R$ 5.000)
+        <span id="badge-pendentes" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-num">0</span>
+      </button>
+      <button onclick="switchTab('grade')" id="tab-btn-grade" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        3. Grade Diária &amp; Jogos do Dia
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: RADAR & CALCULADORA                                            -->
+    <!-- ===================================================================== -->
+    <section id="view-radar" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- COLUNA ESQUERDA: RADAR DE OPORTUNIDADES (7 colunas) -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        
+        <!-- Cabeçalho + Filtros Rápidos do Radar -->
+        <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4 flex flex-col gap-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Oportunidades Detectadas (<span id="radar-count" class="font-num text-emerald-400">0</span>)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Cruzamento matemático de Totais (Over/Under) e Handicaps (Spreads)</p>
+            </div>
+            <button onclick="simulateLiveAlert()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-terminal-card hover:bg-terminal-hover text-amber-300 border border-amber-500/30 font-bold text-xs transition-all cursor-pointer active:scale-95 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Simular Alerta Demo
+            </button>
+          </div>
+
+          <!-- Barra de Filtros do Radar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-terminal-border/70">
+            <!-- Filtro Casas -->
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Casas Monitoradas</label>
+              <select id="filter-books" onchange="renderRadar()" class="w-full bg-terminal-card border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="ALL">Todas as Casas da API</option>
+                <option value="MY_TWO" id="opt-my-two-books">Apenas Minhas 2 Casas</option>
+              </select>
+            </div>
+
+            <!-- Filtro Rápido de Estratégia / Status -->
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Filtro Rápido</label>
+              <select id="filter-quick" onchange="renderRadar()" class="w-full bg-terminal-card border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="ALL">Todos</option>
+                <option value="GUARANTEED">Apenas Lucro Garantido (invSum &lt; 1)</option>
+                <option value="DUPLO_GREEN">Apenas Duplo Green</option>
+                <option value="LIVE">Apenas Ao Vivo</option>
+              </select>
+            </div>
+
+            <!-- Filtro Mercado -->
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Mercado</label>
+              <select id="filter-market" onchange="renderRadar()" class="w-full bg-terminal-card border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="ALL">Totals + Spreads</option>
+                <option value="totals">Só Totals (Pontos)</option>
+                <option value="spreads">Só Spreads (Handicap)</option>
+              </select>
+            </div>
+
+            <!-- Busca por Time ou Casa -->
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Buscar Time / Casa</label>
+              <input type="text" id="filter-search" placeholder="Ex: Lakers, Pinnacle..." oninput="renderRadar()"
+                class="w-full bg-terminal-card border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Cards do Radar -->
+        <div id="radar-list" class="flex flex-col gap-3">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA: CALCULADORA DE DUPLO GREEN & SUREBET (5 colunas) -->
+      <div class="lg:col-span-5">
+        <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4 sm:p-5 sticky top-44">
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-terminal-border">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-white">Calculadora de Arbitragem</h2>
+                <span id="calc-type-pill" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  DUPLO GREEN
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 font-semibold mt-1" id="calc-match-label">Lakers x Celtics</p>
+              <p class="text-[11px] text-slate-400" id="calc-meta-label">NBA • Mercado: Totals (Pontos)</p>
+            </div>
+            <button onclick="resetCalculator()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-terminal-card border border-terminal-border transition-colors cursor-pointer">
+              Limpar
+            </button>
+          </div>
+
+          <div class="mt-4 flex flex-col gap-4">
+            <!-- Investimento Total + Botões Rápidos (Calibrados Banca R$ 5.000) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Investimento Total (R$)
+                </label>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="setQuickStake(400)" class="px-2 py-0.5 rounded bg-terminal-card hover:bg-emerald-500/20 hover:text-emerald-300 border border-terminal-border text-[10px] font-num font-bold text-slate-300 cursor-pointer">R$400</button>
+                  <button type="button" onclick="setQuickStake(600)" class="px-2 py-0.5 rounded bg-terminal-card hover:bg-emerald-500/20 hover:text-emerald-300 border border-terminal-border text-[10px] font-num font-bold text-slate-300 cursor-pointer">R$600</button>
+                  <button type="button" onclick="setQuickStake(800)" class="px-2 py-0.5 rounded bg-terminal-card hover:bg-emerald-500/20 hover:text-emerald-300 border border-terminal-border text-[10px] font-num font-bold text-slate-300 cursor-pointer">R$800</button>
+                  <button type="button" onclick="setQuickStake(1000)" class="px-2 py-0.5 rounded bg-terminal-card hover:bg-emerald-500/20 hover:text-emerald-300 border border-terminal-border text-[10px] font-num font-bold text-slate-300 cursor-pointer">R$1k</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-num">R$</span>
+                  <input type="number" id="calc-total-stake" value="600" min="10" step="10" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-card border border-terminal-border rounded-xl pl-8 pr-3 py-2 text-sm font-num font-bold text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+
+                <div>
+                  <select id="calc-strategy" onchange="calculateMiddling()"
+                    class="w-full bg-terminal-card border border-terminal-border rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500 h-[38px]">
+                    <option value="rounded5" selected>Múltiplo de R$ 5 (Anti-limitação)</option>
+                    <option value="rounded10">Múltiplo de R$ 10 (Discreto)</option>
+                    <option value="exact">Exato (Centavos)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloco Casa A -->
+            <div class="bg-terminal-card/80 border border-terminal-border rounded-xl p-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Casa A</span>
+                <span id="calc-stake-a-badge" class="font-num text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                  Stake: R$ 0,00
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Casa</label>
+                  <input type="text" id="calc-book-a" value="Bet365" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Linha A</label>
+                  <input type="text" id="calc-line-a" value="Under 224.5" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs font-num text-white focus:outline-none focus:border-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Odd A</label>
+                  <input type="number" id="calc-odd-a" value="2.08" step="0.01" min="1.01" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs font-num font-bold text-white focus:outline-none focus:border-sky-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloco Casa B -->
+            <div class="bg-terminal-card/80 border border-terminal-border rounded-xl p-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Casa B</span>
+                <span id="calc-stake-b-badge" class="font-num text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                  Stake: R$ 0,00
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Casa</label>
+                  <input type="text" id="calc-book-b" value="Betano" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Linha B</label>
+                  <input type="text" id="calc-line-b" value="Over 222.5" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs font-num text-white focus:outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Odd B</label>
+                  <input type="number" id="calc-odd-b" value="2.02" step="0.01" min="1.01" oninput="calculateMiddling()"
+                    class="w-full bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1.5 text-xs font-num font-bold text-white focus:outline-none focus:border-purple-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- MATRIZ DE CENÁRIOS -->
+            <div class="bg-terminal-bg border border-terminal-border rounded-xl p-3.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Retorno Líquido por Cenário</span>
+                <span id="calc-real-total" class="text-[11px] font-num font-semibold text-slate-300">Investimento Real: R$ 600,00</span>
+              </div>
+
+              <!-- Cenário 1: Só Casa A -->
+              <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-terminal-panel border border-terminal-border/70">
+                <span class="text-slate-300">Bate só Casa A</span>
+                <span id="res-scen-a" class="font-num font-bold text-emerald-400">+R$ 13,60 (+2.27%)</span>
+              </div>
+
+              <!-- Cenário 2: Só Casa B -->
+              <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-terminal-panel border border-terminal-border/70">
+                <span class="text-slate-300">Bate só Casa B</span>
+                <span id="res-scen-b" class="font-num font-bold text-emerald-400">+R$ 16,10 (+2.68%)</span>
+              </div>
+
+              <!-- Cenário 3: DUPLO GREEN -->
+              <div id="scen-dg-box" class="flex items-center justify-between text-xs py-2.5 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40">
+                <div>
+                  <span class="font-extrabold text-emerald-400 tracking-wide block">DUPLO GREEN (JANELA)</span>
+                  <span id="scen-dg-sub" class="text-[10px] text-emerald-300/80">Placar cai no meio (223 ou 224)</span>
+                </div>
+                <span id="res-scen-dg" class="font-num font-extrabold text-sm sm:text-base text-emerald-400">+R$ 629,70 (+104.9%)</span>
+              </div>
+            </div>
+
+            <!-- Botão Registrar -->
+            <button onclick="registerBet()" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/15 cursor-pointer active:scale-[0.99] flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Registrar Entrada na Gestão
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: GESTÃO DE BANCA (BASE R$ 5.000) & SALDO POR CASA               -->
+    <!-- ===================================================================== -->
+    <section id="view-gestao" class="hidden flex-col gap-6">
+      
+      <!-- Cards de KPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Banca Inicial</span>
+            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Base R$ 5.000</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-2">
+            <span class="text-sm text-slate-400 font-num">R$</span>
+            <input type="number" id="kpi-banca-inicial" step="100" onchange="updateBancaInicial(this.value)"
+              class="bg-terminal-card border border-terminal-border rounded-lg px-2.5 py-1 text-lg font-num font-bold text-white w-full focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Banca Atual</span>
+          <div id="kpi-banca-atual" class="text-2xl font-num font-bold text-white mt-2">R$ 5.000,00</div>
+          <p class="text-[11px] text-slate-400 mt-1">Saldo consolidado</p>
+        </div>
+
+        <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lucro Líquido &amp; ROI</span>
+          <div id="kpi-lucro-total" class="text-2xl font-num font-bold text-emerald-400 mt-2">R$ 0,00</div>
+          <p id="kpi-roi-total" class="text-[11px] font-num text-emerald-400/80 mt-1">+0.00% sobre banca inicial</p>
+        </div>
+
+        <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Taxa de Acerto / Duplo Green</span>
+          <div id="kpi-dg-rate" class="text-2xl font-num font-bold text-emerald-400 mt-2">0.0%</div>
+          <p id="kpi-dg-subtitle" class="text-[11px] text-slate-400 mt-1">0 Duplo Greens • 0 liquidadas</p>
+        </div>
+      </div>
+
+      <!-- Painel: Operação em 2 Casas (R$ 2.500 + R$ 2.500) -->
+      <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-terminal-border">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Operação em 2 Casas (Liquidez R$ 2.500 + R$ 2.500)</h3>
+            <p class="text-xs text-slate-400">Configure o nome e o saldo das suas 2 casas ativas. Ao registrar e liquidar entradas, o saldo de cada casa atualiza sozinho.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="rebalanceTwoBookies()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-bold transition-colors cursor-pointer">
+              Dividir Banca 50/50
+            </button>
+            <div class="text-xs font-num bg-terminal-card border border-terminal-border px-3 py-1.5 rounded-xl">
+              Total nas 2 Casas: <strong id="total-bookies-balance" class="text-emerald-400">R$ 5.000,00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="bookie-balances-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Histórico de Operações -->
+      <div class="bg-terminal-panel border border-terminal-border rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-terminal-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Histórico de Operações</h3>
+            <p class="text-xs text-slate-400">Liquide em 1 clique para atualizar automaticamente sua banca e métricas</p>
+          </div>
+          <button onclick="exportCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-terminal-card hover:bg-terminal-hover border border-terminal-border text-xs font-bold text-slate-200 transition-colors cursor-pointer self-start sm:self-auto">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar CSV
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-terminal-card/70 border-b border-terminal-border text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-4">Data / Hora</th>
+                <th class="py-3 px-4">Jogo &amp; Mercado</th>
+                <th class="py-3 px-4">Casas &amp; Stakes</th>
+                <th class="py-3 px-4">Investido</th>
+                <th class="py-3 px-4">Alvo Duplo Green</th>
+                <th class="py-3 px-4">Status / Liquidação</th>
+              </tr>
+            </thead>
+            <tbody id="bets-table-body" class="divide-y divide-terminal-border text-xs">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: GRADE DIÁRIA & JOGOS DO DIA                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-grade" class="hidden flex-col gap-6">
+      
+      <!-- Próximos Jogos Reais Agendados (via API) -->
+      <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-terminal-border">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              Jogos Reais Monitorados nas Ligas Selecionadas
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Horários convertidos automaticamente para Brasília (America/Sao_Paulo)</p>
+          </div>
+          <span id="real-games-count-badge" class="text-xs font-num font-bold px-3 py-1 rounded-xl bg-terminal-card border border-terminal-border text-slate-300">
+            0 jogos carregados
+          </span>
+        </div>
+
+        <div id="real-games-schedule-list" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Grade Fixa de Horários Nobres de Liquidez -->
+      <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Grade de Horários Nobres de Liquidez</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Janelas com maior volume de partidas simultâneas e volatilidade no 3º e 4º quartos</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="league-filters">
+            <button onclick="filterSchedule('TODAS')" data-league="TODAS" class="league-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-colors cursor-pointer">Todas</button>
+            <button onclick="filterSchedule('NBA')" data-league="NBA" class="league-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-terminal-card text-slate-300 border border-terminal-border hover:border-slate-600 transition-colors cursor-pointer">NBA</button>
+            <button onclick="filterSchedule('NBB')" data-league="NBB" class="league-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-terminal-card text-slate-300 border border-terminal-border hover:border-slate-600 transition-colors cursor-pointer">NBB</button>
+            <button onclick="filterSchedule('Euroliga')" data-league="Euroliga" class="league-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-terminal-card text-slate-300 border border-terminal-border hover:border-slate-600 transition-colors cursor-pointer">Euroliga</button>
+            <button onclick="filterSchedule('NCAA')" data-league="NCAA" class="league-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-terminal-card text-slate-300 border border-terminal-border hover:border-slate-600 transition-colors cursor-pointer">NCAA</button>
+          </div>
+        </div>
+
+        <div id="schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO & ESTADO GLOBAL PERSISTIDO
+    // =========================================================================
+    const STORAGE_KEY = 'radar_duplo_green_real_v3';
+    const API_KEY_STORAGE = 'radar_dg_api_key';
+    const DEFAULT_API_KEY = '0ac683a02e9e2670701b7d7a840cc67a';
+    const API_BASE = 'https://api.the-odds-api.com/v4';
+
+    // Ligas prioritárias para pré-seleção automática
+    const PRIORITY_LEAGUE_KEYS = [
+      'basketball_nba',
+      'basketball_euroleague',
+      'basketball_ncaab',
+      'basketball_nbl'
+    ];
+
+    const demoOpportunities = [
+      {
+        id: 'demo-1',
+        source: 'DEMO',
+        category: 'DG_SUREBET',
+        market: 'totals',
+        leagueKey: 'basketball_nba',
+        leagueTitle: 'NBA',
+        match: 'Los Angeles Lakers x Boston Celtics',
+        isLive: true,
+        timeLabel: 'AO VIVO • 4º Quarto',
+        commenceTime: new Date().toISOString(),
+        bookA: 'Bet365',
+        lineA: 'Under 224.5',
+        pointA: 224.5,
+        oddA: 2.08,
+        bookB: 'Betano',
+        lineB: 'Over 222.5',
+        pointB: 222.5,
+        oddB: 2.02,
+        invSum: 0.9758,
+        roiPct: 2.48,
+        maxRiskPct: 0,
+        windowSize: 2.0,
+        windowText: 'Janela 2.0 pts (223 ou 224)',
+        foundAt: 'Demo'
+      }
+    ];
+
+    const defaultState = {
+      apiKey: DEFAULT_API_KEY,
+      connectionStatus: 'CONNECTING', // 'CONNECTED' | 'FETCHING' | 'ERROR' | 'CONNECTING'
+      connectionErrorMsg: '',
+      creditsRemaining: null,
+      lastScanTime: null,
+      autoRefreshSeconds: 0,
+      selectedRegion: 'eu',
+      availableLeagues: [],      // [{ key, title, description }]
+      selectedLeagueKey: '',     // 'basketball_nba'
+      realGamesSchedule: [],     // Jogos reais retornados na última busca
+      scanDiagnostics: {
+        gamesCount: 0,
+        bookmakersTotal: 0,
+        closestPairs: []
+      },
+      opportunities: [],
+      knownOpportunityIds: [],
+      bancaInicial: 5000.00,
+      bancaAtual: 5000.00,
+      soundEnabled: true,
+      myBookies: [
+        { name: 'Bet365', balance: 2500.00 },
+        { name: 'Betano', balance: 2500.00 }
+      ],
+      currentCalcMeta: {
+        match: 'Los Angeles Lakers x Boston Celtics',
+        league: 'NBA',
+        market: 'Totals (Pontos)',
+        category: 'DG_SUREBET',
+        windowText: 'Janela 2.0 pts (223 ou 224)'
+      },
+      bets: []
+    };
+
+    let state = loadState();
+    let autoRefreshTimer = null;
+    let countdownTimer = null;
+    let secondsRemaining = 0;
+
+    function loadState() {
+      try {
+        // Verifica chave dedicada no localStorage ('radar_dg_api_key')
+        let savedKey = localStorage.getItem(API_KEY_STORAGE);
+        if (!savedKey || !savedKey.trim()) {
+          savedKey = DEFAULT_API_KEY;
+          localStorage.setItem(API_KEY_STORAGE, savedKey);
+        }
+
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = structuredClone(defaultState);
+          fresh.apiKey = savedKey.trim();
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        const validMyBookies = Array.isArray(parsed.myBookies) && parsed.myBookies.length === 2
+          ? parsed.myBookies.map((b, idx) => ({
+              name: (b && b.name) ? String(b.name) : defaultState.myBookies[idx].name,
+              balance: typeof b?.balance === 'number' ? b.balance : defaultState.myBookies[idx].balance
+            }))
+          : structuredClone(defaultState.myBookies);
+
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          apiKey: savedKey.trim(),
+          myBookies: validMyBookies
+        };
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        if (state.apiKey && state.apiKey.trim()) {
+          localStorage.setItem(API_KEY_STORAGE, state.apiKey.trim());
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE FORMATAÇÃO, DATA (AMERICA/SAO_PAULO) E TOASTS
+    // =========================================================================
+    function formatBRL(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatSignedBRL(val) {
+      const num = Number(val) || 0;
+      const prefix = num > 0 ? '+' : '';
+      return prefix + num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatBrasiliaDateTime(isoString) {
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo',
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) + ' (BRT)';
+      } catch {
+        return isoString;
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-slate-900 border-emerald-500/60 text-emerald-300',
+        warning: 'bg-slate-900 border-amber-500/60 text-amber-300',
+        error: 'bg-slate-900 border-rose-500/60 text-rose-300',
+        info: 'bg-slate-900 border-sky-500/60 text-sky-300'
+      };
+      const dotColors = {
+        success: 'bg-emerald-400',
+        warning: 'bg-amber-400',
+        error: 'bg-rose-400',
+        info: 'bg-sky-400'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function toggleApiHelpModal(show) {
+      const modal = document.getElementById('api-help-modal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ALERTA SONORO VIA WEB AUDIO API
+    // =========================================================================
+    function playAlertBeep() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(880, ctx.currentTime);
+        gain1.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(ctx.currentTime);
+        osc1.stop(ctx.currentTime + 0.14);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+        gain2.gain.setValueAtTime(0.14, ctx.currentTime + 0.12);
+        gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(ctx.currentTime + 0.12);
+        osc2.stop(ctx.currentTime + 0.34);
+      } catch (e) {
+        console.warn('Áudio aguardando interação:', e);
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateSoundUI();
+      if (state.soundEnabled) {
+        playAlertBeep();
+        showToast('Alerta sonoro ativado', 'success');
+      } else {
+        showToast('Alerta sonoro silenciado', 'warning');
+      }
+    }
+
+    function updateSoundUI() {
+      const btnDesktop = document.getElementById('btn-sound-desktop');
+      const textDesktop = document.getElementById('sound-text-desktop');
+      const iconDesktop = document.getElementById('sound-icon-desktop');
+
+      const btnMobile = document.getElementById('btn-sound-mobile');
+      const textMobile = document.getElementById('sound-text-mobile');
+      const iconMobile = document.getElementById('sound-icon-mobile');
+
+      const onSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+      const offSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
+      if (state.soundEnabled) {
+        btnDesktop.className = 'hidden lg:flex items-center justify-center gap-2 h-full px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs font-bold transition-all cursor-pointer';
+        textDesktop.textContent = 'Alerta Sonoro: ON';
+        iconDesktop.innerHTML = onSvg;
+
+        btnMobile.className = 'lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs font-semibold transition-all';
+        textMobile.textContent = 'Som ON';
+        iconMobile.innerHTML = onSvg;
+      } else {
+        btnDesktop.className = 'hidden lg:flex items-center justify-center gap-2 h-full px-3 py-2 rounded-xl border border-terminal-border bg-terminal-card text-slate-400 text-xs font-semibold transition-all cursor-pointer';
+        textDesktop.textContent = 'Alerta Sonoro: OFF';
+        iconDesktop.innerHTML = offSvg;
+
+        btnMobile.className = 'lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg border border-terminal-border bg-terminal-card text-slate-400 text-xs font-semibold transition-all';
+        textMobile.textContent = 'Som OFF';
+        iconMobile.innerHTML = offSvg;
+      }
+    }
+
+    // =========================================================================
+    // CONEXÃO REAL COM THE ODDS API v4 & MOTOR MATEMÁTICO
+    // =========================================================================
+    function saveApiKeyInput(val) {
+      state.apiKey = val.trim();
+      if (state.apiKey) {
+        localStorage.setItem(API_KEY_STORAGE, state.apiKey);
+      }
+      saveState();
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('api-key-input');
+      const icon = document.getElementById('eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+      } else {
+        inp.type = 'password';
+        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+      }
+    }
+
+    function updateConnectionHeaderUI() {
+      const badge = document.getElementById('connection-badge');
+      const creditsEl = document.getElementById('api-credits-remaining');
+      const lastScanEl = document.getElementById('api-last-scan');
+
+      if (state.connectionStatus === 'FETCHING') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          Buscando...
+        `;
+      } else if (state.connectionStatus === 'ERROR') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/40';
+        badge.title = state.connectionErrorMsg || 'Erro na API';
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          Erro${state.connectionErrorMsg ? ': ' + state.connectionErrorMsg.slice(0, 38) : ''}
+        `;
+      } else if (state.connectionStatus === 'CONNECTED' && state.apiKey) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Conectado (The Odds API v4)
+        `;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30';
+        badge.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Inicializando conexão...
+        `;
+      }
+
+      creditsEl.textContent = state.creditsRemaining !== null ? `${state.creditsRemaining} créditos` : '--';
+      lastScanEl.textContent = state.lastScanTime || '--:--:--';
+    }
+
+    async function connectAndFetchSports() {
+      const inputEl = document.getElementById('api-key-input');
+      const key = (inputEl ? inputEl.value.trim() : '') || state.apiKey || DEFAULT_API_KEY;
+      if (!key) {
+        showToast('Cole sua API Key da The Odds API antes de conectar.', 'warning');
+        return;
+      }
+
+      state.apiKey = key;
+      state.connectionStatus = 'FETCHING';
+      state.connectionErrorMsg = '';
+      saveState();
+      updateConnectionHeaderUI();
+
+      const btn = document.getElementById('btn-connect-api');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full"></span> Conectando...`;
+
+      try {
+        const res = await fetch(`${API_BASE}/sports/?apiKey=${encodeURIComponent(key)}`);
+        const remaining = res.headers.get('x-requests-remaining');
+        if (remaining !== null) state.creditsRemaining = remaining;
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `Erro HTTP ${res.status}`);
+        }
+
+        const sports = await res.json();
+        const basketballLeagues = sports.filter(s => s.group === 'Basketball' && s.active === true);
+
+        state.availableLeagues = basketballLeagues.map(s => ({
+          key: s.key,
+          title: s.title,
+          description: s.description
+        }));
+
+        // Prioriza basketball_nba, basketball_euroleague, basketball_ncaab ou a 1ª liga ativa
+        const stillValid = state.availableLeagues.some(l => l.key === state.selectedLeagueKey);
+        if (!stillValid) {
+          const priorityMatch = PRIORITY_LEAGUE_KEYS.find(pk =>
+            state.availableLeagues.some(l => l.key === pk)
+          );
+          state.selectedLeagueKey = priorityMatch || (state.availableLeagues[0] ? state.availableLeagues[0].key : '');
+        }
+
+        state.connectionStatus = 'CONNECTED';
+        saveState();
+        updateConnectionHeaderUI();
+        renderLeagueSelector();
+
+        showToast(`Conectado! ${basketballLeagues.length} ligas de basquete ativas encontradas.`, 'success');
+
+        if (state.selectedLeagueKey) {
+          await scanRealOdds(false);
+        }
+      } catch (err) {
+        console.error('Erro na conexão API:', err);
+        state.connectionStatus = 'ERROR';
+        state.connectionErrorMsg = err.message;
+        saveState();
+        updateConnectionHeaderUI();
+        showToast(`Falha na conexão: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function renderLeagueSelector() {
+      const sel = document.getElementById('league-select');
+      if (!sel) return;
+
+      if (!state.availableLeagues || state.availableLeagues.length === 0) {
+        sel.innerHTML = `<option value="">Nenhuma liga de basquete ativa no momento</option>`;
+        return;
+      }
+
+      sel.innerHTML = state.availableLeagues.map(l => {
+        const selectedAttr = l.key === state.selectedLeagueKey ? 'selected' : '';
+        return `<option value="${l.key}" class="bg-slate-900" ${selectedAttr}>${l.title} (${l.key})</option>`;
+      }).join('');
+    }
+
+    function onSelectLeague(leagueKey) {
+      state.selectedLeagueKey = leagueKey;
+      saveState();
+      if (leagueKey) {
+        scanRealOdds(true);
+      }
+    }
+
+    function onSelectRegion(regionVal) {
+      state.selectedRegion = regionVal;
+      saveState();
+      if (state.selectedLeagueKey) {
+        scanRealOdds(true);
+      }
+    }
+
+    /**
+     * Motor Matemático Real de Cruzamento (Totals & Spreads)
+     * Classificação exata:
+     * - DUPLO GREEN + SUREBET: janela > 0 && invSum < 1
+     * - SUREBET PURA: janela === 0 && invSum < 1
+     * - JANELA DUPLO GREEN: janela > 0 && 1 <= invSum <= 1.05
+     */
+    function analyzeEventsForOpportunities(events, leagueKey, leagueTitle) {
+      const found = [];
+      const closestPairs = [];
+      let totalBookmakersCount = 0;
+
+      const nowMs = Date.now();
+      const scanTimeStr = new Date().toLocaleTimeString('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      events.forEach(event => {
+        const matchName = `${event.away_team} x ${event.home_team}`;
+        const commenceMs = new Date(event.commence_time).getTime();
+        const isLive = commenceMs <= nowMs;
+        const timeLabel = isLive
+          ? 'AO VIVO'
+          : formatBrasiliaDateTime(event.commence_time);
+
+        const bookmakers = event.bookmakers || [];
+        totalBookmakersCount += bookmakers.length;
+        if (bookmakers.length < 2) return;
+
+        // =====================================================================
+        // 1. MERCADO: TOTALS (Under Casa A vs Over Casa B)
+        // =====================================================================
+        const totalsOffers = [];
+        bookmakers.forEach(bk => {
+          const mkt = (bk.markets || []).find(m => m.key === 'totals');
+          if (!mkt || !mkt.outcomes) return;
+          mkt.outcomes.forEach(out => {
+            if (typeof out.point === 'number' && typeof out.price === 'number' && out.price > 1.01) {
+              totalsOffers.push({
+                bookKey: bk.key,
+                bookTitle: bk.title,
+                name: out.name, // 'Over' ou 'Under'
+                point: Number(out.point),
+                price: Number(out.price)
+              });
+            }
+          });
+        });
+
+        const unders = totalsOffers.filter(o => o.name === 'Under');
+        const overs = totalsOffers.filter(o => o.name === 'Over');
+
+        unders.forEach(u => {
+          overs.forEach(o => {
+            if (u.bookKey === o.bookKey) return;
+            // Apenas pares onde L_under >= L_over
+            if (u.point < o.point) return;
+
+            const invSum = (1 / u.price) + (1 / o.price);
+            const diff = Number((u.point - o.point).toFixed(1));
+
+            // Guarda os pares mais próximos de fechamento para diagnóstico
+            closestPairs.push({
+              match: matchName,
+              market: 'Totals',
+              lineA: `${u.bookTitle}: Under ${u.point} @${u.price.toFixed(2)}`,
+              lineB: `${o.bookTitle}: Over ${o.point} @${o.price.toFixed(2)}`,
+              invSum: Number(invSum.toFixed(4)),
+              diff
+            });
+
+            let category = null;
+            if (diff > 0 && invSum < 1) {
+              category = 'DG_SUREBET';
+            } else if (diff === 0 && invSum < 1) {
+              category = 'SUREBET';
+            } else if (diff > 0 && invSum >= 1 && invSum <= 1.05) {
+              category = 'JANELA_DG';
+            }
+
+            if (!category) return;
+
+            const roiPct = invSum < 1 ? ((1 / invSum) - 1) * 100 : 0;
+            const maxRiskPct = invSum >= 1 ? ((invSum - 1) / invSum) * 100 : 0;
+
+            let windowText = `Linha idêntica (${u.point})`;
+            if (diff > 0) {
+              const lowInt = Math.floor(o.point) + 1;
+              const highInt = Math.ceil(u.point) - 1;
+              const ptsList = [];
+              for (let p = lowInt; p <= highInt; p++) ptsList.push(p);
+              windowText = ptsList.length > 0
+                ? `Janela ${diff} pts (${ptsList.join(', ')})`
+                : `Janela ${diff} pts (${o.point} a ${u.point})`;
+            }
+
+            const uid = `real-tot-${event.id}-${u.bookKey}-${u.point}-${o.bookKey}-${o.point}`;
+            found.push({
+              id: uid,
+              source: 'REAL',
+              category,
+              market: 'totals',
+              leagueKey,
+              leagueTitle,
+              match: matchName,
+              isLive,
+              timeLabel,
+              commenceTime: event.commence_time,
+              bookA: u.bookTitle,
+              lineA: `Under ${u.point}`,
+              pointA: u.point,
+              oddA: u.price,
+              bookB: o.bookTitle,
+              lineB: `Over ${o.point}`,
+              pointB: o.point,
+              oddB: o.price,
+              invSum: Number(invSum.toFixed(4)),
+              roiPct: Number(roiPct.toFixed(2)),
+              maxRiskPct: Number(maxRiskPct.toFixed(2)),
+              windowSize: diff,
+              windowText,
+              foundAt: scanTimeStr
+            });
+          });
+        });
+
+        // =====================================================================
+        // 2. MERCADO: SPREADS (Handicap Time 1 Casa A vs Time 2 Casa B)
+        // =====================================================================
+        const spreadsOffers = [];
+        bookmakers.forEach(bk => {
+          const mkt = (bk.markets || []).find(m => m.key === 'spreads');
+          if (!mkt || !mkt.outcomes) return;
+          mkt.outcomes.forEach(out => {
+            if (typeof out.point === 'number' && typeof out.price === 'number' && out.price > 1.01) {
+              spreadsOffers.push({
+                bookKey: bk.key,
+                bookTitle: bk.title,
+                teamName: out.name,
+                point: Number(out.point),
+                price: Number(out.price)
+              });
+            }
+          });
+        });
+
+        const homeSpreads = spreadsOffers.filter(s => s.teamName === event.home_team);
+        const awaySpreads = spreadsOffers.filter(s => s.teamName === event.away_team);
+
+        homeSpreads.forEach(h => {
+          awaySpreads.forEach(a => {
+            if (h.bookKey === a.bookKey) return;
+
+            // Apenas pares onde H1 + H2 >= 0
+            const spreadSum = Number((h.point + a.point).toFixed(1));
+            if (spreadSum < 0) return;
+
+            const invSum = (1 / h.price) + (1 / a.price);
+
+            const fmtH = h.point > 0 ? `+${h.point}` : `${h.point}`;
+            const fmtA = a.point > 0 ? `+${a.point}` : `${a.point}`;
+
+            closestPairs.push({
+              match: matchName,
+              market: 'Spreads',
+              lineA: `${h.bookTitle}: ${event.home_team} ${fmtH} @${h.price.toFixed(2)}`,
+              lineB: `${a.bookTitle}: ${event.away_team} ${fmtA} @${a.price.toFixed(2)}`,
+              invSum: Number(invSum.toFixed(4)),
+              diff: spreadSum
+            });
+
+            let category = null;
+            if (spreadSum > 0 && invSum < 1) {
+              category = 'DG_SUREBET';
+            } else if (spreadSum === 0 && invSum < 1) {
+              category = 'SUREBET';
+            } else if (spreadSum > 0 && invSum >= 1 && invSum <= 1.05) {
+              category = 'JANELA_DG';
+            }
+
+            if (!category) return;
+
+            const roiPct = invSum < 1 ? ((1 / invSum) - 1) * 100 : 0;
+            const maxRiskPct = invSum >= 1 ? ((invSum - 1) / invSum) * 100 : 0;
+
+            const windowText = spreadSum > 0
+              ? `Janela Spread: ${spreadSum} pts de cobertura`
+              : `Handicap espelhado (${fmtH} / ${fmtA})`;
+
+            const uid = `real-spr-${event.id}-${h.bookKey}-${h.point}-${a.bookKey}-${a.point}`;
+            found.push({
+              id: uid,
+              source: 'REAL',
+              category,
+              market: 'spreads',
+              leagueKey,
+              leagueTitle,
+              match: matchName,
+              isLive,
+              timeLabel,
+              commenceTime: event.commence_time,
+              bookA: h.bookTitle,
+              lineA: `${event.home_team} ${fmtH}`,
+              pointA: h.point,
+              oddA: h.price,
+              bookB: a.bookTitle,
+              lineB: `${event.away_team} ${fmtA}`,
+              pointB: a.point,
+              oddB: a.price,
+              invSum: Number(invSum.toFixed(4)),
+              roiPct: Number(roiPct.toFixed(2)),
+              maxRiskPct: Number(maxRiskPct.toFixed(2)),
+              windowSize: spreadSum,
+              windowText,
+              foundAt: scanTimeStr
+            });
+          });
+        });
+      });
+
+      // Ordena oportunidades: prioridade para lucro garantido (invSum < 1) e maior janela
+      found.sort((a, b) => a.invSum - b.invSum);
+
+      // Ordena diagnóstico pelas menores invSum (mais próximas de arbitrar)
+      closestPairs.sort((a, b) => a.invSum - b.invSum);
+
+      return {
+        opportunities: found,
+        diagnostics: {
+          gamesCount: events.length,
+          bookmakersTotal: totalBookmakersCount,
+          closestPairs: closestPairs.slice(0, 4)
+        }
+      };
+    }
+
+    async function scanRealOdds(manualTrigger = false) {
+      const key = state.apiKey || DEFAULT_API_KEY;
+      const leagueKey = state.selectedLeagueKey;
+
+      if (!leagueKey) {
+        if (manualTrigger) {
+          showToast('Selecione uma liga de basquete na barra superior.', 'warning');
+        }
+        return;
+      }
+
+      const leagueObj = state.availableLeagues.find(l => l.key === leagueKey);
+      const leagueTitle = leagueObj ? leagueObj.title : leagueKey;
+      const regions = state.selectedRegion || 'eu';
+
+      state.connectionStatus = 'FETCHING';
+      state.connectionErrorMsg = '';
+      updateConnectionHeaderUI();
+
+      const btn = document.getElementById('btn-scan-now');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-sky-300 border-t-transparent rounded-full"></span> Buscando...`;
+
+      try {
+        const url = `${API_BASE}/sports/${encodeURIComponent(leagueKey)}/odds/?apiKey=${encodeURIComponent(key)}&regions=${encodeURIComponent(regions)}&markets=totals,spreads&oddsFormat=decimal`;
+        const res = await fetch(url);
+
+        const remaining = res.headers.get('x-requests-remaining');
+        if (remaining !== null) state.creditsRemaining = remaining;
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `Erro HTTP ${res.status} em ${leagueTitle}`);
+        }
+
+        const events = await res.json();
+        const allRealEvents = events.map(ev => ({
+          id: ev.id,
+          leagueKey,
+          leagueTitle,
+          homeTeam: ev.home_team,
+          awayTeam: ev.away_team,
+          commenceTime: ev.commence_time,
+          bookmakersCount: (ev.bookmakers || []).length
+        }));
+
+        const { opportunities, diagnostics } = analyzeEventsForOpportunities(events, leagueKey, leagueTitle);
+
+        // Verifica novidades para alerta sonoro
+        const prevIds = new Set(state.knownOpportunityIds || []);
+        const brandNew = opportunities.filter(o => !prevIds.has(o.id));
+        brandNew.forEach(o => { o.isNew = true; });
+
+        state.knownOpportunityIds = opportunities.map(o => o.id);
+        state.opportunities = opportunities;
+        state.scanDiagnostics = diagnostics;
+        state.realGamesSchedule = allRealEvents.sort(
+          (a, b) => new Date(a.commenceTime) - new Date(b.commenceTime)
+        );
+        state.connectionStatus = 'CONNECTED';
+        state.lastScanTime = new Date().toLocaleTimeString('pt-BR', {
+          timeZone: 'America/Sao_Paulo',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+
+        saveState();
+        updateConnectionHeaderUI();
+        renderRadar();
+        renderRealGamesSchedule();
+
+        if (brandNew.length > 0) {
+          playAlertBeep();
+          showToast(`${brandNew.length} oportunidade(s) encontrada(s) em ${leagueTitle}!`, 'success');
+        } else if (manualTrigger) {
+          showToast(`Busca concluída: ${events.length} jogos reais analisados em ${leagueTitle}.`, 'info');
+        }
+      } catch (err) {
+        console.error('Erro ao escanear odds reais:', err);
+        state.connectionStatus = 'ERROR';
+        state.connectionErrorMsg = err.message;
+        saveState();
+        updateConnectionHeaderUI();
+        showToast(`Erro na busca: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function setAutoRefreshInterval(secondsStr) {
+      const sec = parseInt(secondsStr, 10) || 0;
+      state.autoRefreshSeconds = sec;
+      saveState();
+
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      const countdownEl = document.getElementById('refresh-countdown');
+
+      if (sec <= 0) {
+        countdownEl.classList.add('hidden');
+        return;
+      }
+
+      secondsRemaining = sec;
+      countdownEl.textContent = `${secondsRemaining}s`;
+      countdownEl.classList.remove('hidden');
+
+      countdownTimer = setInterval(() => {
+        secondsRemaining -= 1;
+        if (secondsRemaining <= 0) {
+          secondsRemaining = sec;
+          scanRealOdds(false);
+        }
+        countdownEl.textContent = `${secondsRemaining}s`;
+      }, 1000);
+
+      showToast(`Auto-refresh ativado a cada ${sec} segundos`, 'info');
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO RADAR & FILTROS
+    // =========================================================================
+    function renderRadar() {
+      const list = document.getElementById('radar-list');
+      const countEl = document.getElementById('radar-count');
+
+      const booksFilter = document.getElementById('filter-books').value;
+      const quickFilter = document.getElementById('filter-quick').value;
+      const marketFilter = document.getElementById('filter-market').value;
+      const searchQuery = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      const b1 = (state.myBookies[0]?.name || '').trim().toLowerCase();
+      const b2 = (state.myBookies[1]?.name || '').trim().toLowerCase();
+
+      const filtered = (state.opportunities || []).filter(opp => {
+        if (booksFilter === 'MY_TWO' && b1 && b2) {
+          const oa = (opp.bookA || '').trim().toLowerCase();
+          const ob = (opp.bookB || '').trim().toLowerCase();
+          const matchesPair = (oa.includes(b1) && ob.includes(b2)) || (oa.includes(b2) && ob.includes(b1));
+          if (!matchesPair) return false;
+        }
+        if (quickFilter === 'GUARANTEED' && opp.invSum >= 1) return false;
+        if (quickFilter === 'DUPLO_GREEN' && opp.category !== 'DG_SUREBET' && opp.category !== 'JANELA_DG') return false;
+        if (quickFilter === 'LIVE' && !opp.isLive) return false;
+        if (marketFilter !== 'ALL' && opp.market !== marketFilter) return false;
+        if (searchQuery) {
+          const hay = `${opp.match} ${opp.leagueTitle} ${opp.bookA} ${opp.bookB} ${opp.lineA} ${opp.lineB}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      countEl.textContent = filtered.length;
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const diag = state.scanDiagnostics || { gamesCount: 0, bookmakersTotal: 0, closestPairs: [] };
+        const gamesList = state.realGamesSchedule || [];
+        const leagueObj = state.availableLeagues.find(l => l.key === state.selectedLeagueKey);
+        const currentLeagueName = leagueObj ? leagueObj.title : (state.selectedLeagueKey || 'Liga selecionada');
+
+        const closestHtml = (diag.closestPairs && diag.closestPairs.length > 0)
+          ? `
+            <div class="mt-4 text-left bg-terminal-card border border-terminal-border rounded-xl p-3">
+              <span class="text-[10px] uppercase font-bold tracking-wider text-sky-400 block mb-2">
+                Melhores linhas reais próximas de fechamento (${currentLeagueName})
+              </span>
+              <div class="space-y-2">
+                ${diag.closestPairs.map(p => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] bg-terminal-bg px-2.5 py-2 rounded-lg border border-terminal-border/80">
+                    <div>
+                      <span class="font-bold text-white block">${p.match} <span class="text-slate-500">(${p.market})</span></span>
+                      <span class="font-num text-slate-400">${p.lineA}  |  ${p.lineB}</span>
+                    </div>
+                    <span class="font-num font-bold text-amber-300 shrink-0">invSum: ${p.invSum.toFixed(4)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        const gamesPreviewHtml = gamesList.length > 0
+          ? `
+            <div class="mt-3 text-left bg-terminal-card/70 border border-terminal-border rounded-xl p-3">
+              <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1.5">
+                Jogos reais carregados na API (${gamesList.length} partidas • ${diag.bookmakersTotal} cotações de casas analisadas)
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                ${gamesList.slice(0, 6).map(g => `
+                  <div class="bg-terminal-bg px-2.5 py-1.5 rounded-lg border border-terminal-border/60 flex items-center justify-between gap-2">
+                    <span class="text-slate-200 font-medium truncate">${g.awayTeam} x ${g.homeTeam}</span>
+                    <span class="font-num text-[10px] text-slate-400 shrink-0">${g.bookmakersCount} casas</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        list.innerHTML = `
+          <div class="bg-terminal-panel border border-terminal-border rounded-2xl p-5 text-center">
+            <p class="text-sm font-bold text-slate-200">Nenhuma janela aberta nos filtros atuais em ${currentLeagueName}</p>
+            <p class="text-xs text-slate-400 mt-1">
+              Dados reais conectados: <strong>${diag.gamesCount}</strong> jogos e <strong>${diag.bookmakersTotal}</strong> ofertas de casas verificadas na última varredura.
+            </p>
+            ${closestHtml}
+            ${gamesPreviewHtml}
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(item => {
+        let typeBadge = '';
+        if (item.category === 'DG_SUREBET') {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/50">★ DUPLO GREEN + SUREBET</span>`;
+        } else if (item.category === 'SUREBET') {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SUREBET PURA</span>`;
+        } else {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40">JANELA DUPLO GREEN</span>`;
+        }
+
+        const statusBadge = item.isLive
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-400 border border-rose-500/40"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>AO VIVO</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-num font-semibold bg-slate-800 text-slate-300 border border-slate-700">${item.timeLabel}</span>`;
+
+        const metricBadge = item.invSum < 1
+          ? `<span class="font-num font-extrabold text-xs px-2.5 py-0.5 rounded-lg border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">ROI Garantido: +${item.roiPct.toFixed(2)}%</span>`
+          : `<span class="font-num font-extrabold text-xs px-2.5 py-0.5 rounded-lg border bg-sky-500/15 text-sky-300 border-sky-500/30">Risco Pontas: -${item.maxRiskPct.toFixed(2)}%</span>`;
+
+        const isDG = item.category === 'DG_SUREBET' || item.category === 'JANELA_DG';
+
+        const card = document.createElement('div');
+        card.className = `bg-terminal-panel border border-terminal-border hover:border-slate-600 rounded-2xl p-4 transition-all ${item.isNew ? 'new-alert-glow border-emerald-500/60' : ''}`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-terminal-border/70">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${typeBadge}
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                ${item.leagueTitle}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] uppercase font-num font-semibold bg-terminal-card text-slate-400 border border-terminal-border">
+                ${item.market}
+              </span>
+              ${statusBadge}
+            </div>
+            ${metricBadge}
+          </div>
+
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm sm:text-base text-white">${item.match}</h3>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-num font-bold ${isDG ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30' : 'bg-slate-800/80 text-slate-300 border border-slate-700'} self-start sm:self-auto">
+              ${item.windowText}
+            </span>
+          </div>
+
+          <!-- Casas & Odds -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+            <div class="bg-terminal-card border border-terminal-border rounded-xl p-2.5 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-sky-400 block">${item.bookA}</span>
+                <span class="text-xs font-num font-bold text-white">${item.lineA}</span>
+              </div>
+              <span class="font-num font-extrabold text-sm px-2.5 py-1 rounded-lg bg-terminal-bg text-sky-300 border border-terminal-border">
+                @${item.oddA.toFixed(2)}
+              </span>
+            </div>
+
+            <div class="bg-terminal-card border border-terminal-border rounded-xl p-2.5 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-purple-400 block">${item.bookB}</span>
+                <span class="text-xs font-num font-bold text-white">${item.lineB}</span>
+              </div>
+              <span class="font-num font-extrabold text-sm px-2.5 py-1 rounded-lg bg-terminal-bg text-purple-300 border border-terminal-border">
+                @${item.oddB.toFixed(2)}
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-terminal-border/60 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-num text-slate-500">
+              ${item.source === 'DEMO' ? 'Alerta Simulado' : `Lido às ${item.foundAt} (BRT) • invSum: ${item.invSum.toFixed(4)}`}
+            </span>
+            <button onclick="loadAlertToCalculator('${item.id}')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 border border-emerald-500/40 text-xs font-extrabold transition-all cursor-pointer">
+              Carregar na Calculadora
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+
+        if (item.isNew) {
+          setTimeout(() => { item.isNew = false; }, 5000);
+        }
+      });
+    }
+
+    function loadAlertToCalculator(oppId) {
+      const opp = (state.opportunities || []).find(o => o.id === oppId);
+      if (!opp) return;
+
+      state.currentCalcMeta = {
+        match: opp.match,
+        league: opp.leagueTitle,
+        market: opp.market === 'totals' ? 'Totals (Pontos)' : 'Spreads (Handicap)',
+        category: opp.category,
+        windowText: opp.windowText
+      };
+
+      document.getElementById('calc-match-label').textContent = opp.match;
+      document.getElementById('calc-meta-label').textContent = `${opp.leagueTitle} • Mercado: ${state.currentCalcMeta.market}`;
+
+      const pill = document.getElementById('calc-type-pill');
+      if (opp.category === 'DG_SUREBET') {
+        pill.textContent = 'DUPLO GREEN + SUREBET';
+        pill.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      } else if (opp.category === 'SUREBET') {
+        pill.textContent = 'SUREBET PURA';
+        pill.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        pill.textContent = 'JANELA DUPLO GREEN';
+        pill.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30';
+      }
+
+      document.getElementById('scen-dg-sub').textContent = opp.windowText;
+
+      document.getElementById('calc-book-a').value = opp.bookA;
+      document.getElementById('calc-line-a').value = opp.lineA;
+      document.getElementById('calc-odd-a').value = opp.oddA.toFixed(2);
+
+      document.getElementById('calc-book-b').value = opp.bookB;
+      document.getElementById('calc-line-b').value = opp.lineB;
+      document.getElementById('calc-odd-b').value = opp.oddB.toFixed(2);
+
+      calculateMiddling();
+      showToast(`Carregado: ${opp.match}`, 'info');
+    }
+
+    function simulateLiveAlert() {
+      const samples = [
+        {
+          leagueTitle: 'NBA',
+          match: 'Golden State Warriors x Dallas Mavericks',
+          market: 'totals',
+          category: 'DG_SUREBET',
+          bookA: 'Bet365',
+          lineA: 'Under 233.5',
+          oddA: 2.09,
+          bookB: 'Betano',
+          lineB: 'Over 230.5',
+          oddB: 2.01,
+          invSum: 0.9760,
+          roiPct: 2.46,
+          maxRiskPct: 0,
+          windowSize: 3.0,
+          windowText: 'Janela 3.0 pts (231, 232 ou 233)'
+        },
+        {
+          leagueTitle: 'NBA',
+          match: 'Miami Heat x New York Knicks',
+          market: 'spreads',
+          category: 'JANELA_DG',
+          bookA: 'Superbet',
+          lineA: 'Miami Heat +5.5',
+          oddA: 1.98,
+          bookB: 'Pinnacle',
+          lineB: 'New York Knicks -3.5',
+          oddB: 1.96,
+          invSum: 1.0153,
+          roiPct: 0,
+          maxRiskPct: 1.50,
+          windowSize: 2.0,
+          windowText: 'Janela Spread: 2.0 pts (Heat perde por 4 ou 5)'
+        },
+        {
+          leagueTitle: 'Euroliga',
+          match: 'Fenerbahçe x Barcelona',
+          market: 'totals',
+          category: 'SUREBET',
+          bookA: 'Betano',
+          lineA: 'Under 168.5',
+          oddA: 2.08,
+          bookB: 'Pinnacle',
+          lineB: 'Over 168.5',
+          oddB: 2.04,
+          invSum: 0.9710,
+          roiPct: 2.99,
+          maxRiskPct: 0,
+          windowSize: 0,
+          windowText: 'Linha idêntica (168.5)'
+        }
+      ];
+
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      const newOpp = {
+        id: 'demo-' + Date.now(),
+        source: 'DEMO',
+        isLive: true,
+        timeLabel: 'AO VIVO • 4º Quarto',
+        commenceTime: new Date().toISOString(),
+        foundAt: 'Agora',
+        isNew: true,
+        ...pick
+      };
+
+      state.opportunities.unshift(newOpp);
+      saveState();
+      renderRadar();
+      playAlertBeep();
+      showToast(`Alerta Demo: ${pick.match}`, 'success');
+    }
+
+    // =========================================================================
+    // CALCULADORA DE DUPLO GREEN & SUREBET
+    // =========================================================================
+    let latestCalcResult = null;
+
+    function setQuickStake(amount) {
+      document.getElementById('calc-total-stake').value = amount;
+      calculateMiddling();
+    }
+
+    function calculateMiddling() {
+      const totalInput = Math.max(10, parseFloat(document.getElementById('calc-total-stake').value) || 0);
+      const strategy = document.getElementById('calc-strategy').value;
+      const oddA = Math.max(1.01, parseFloat(document.getElementById('calc-odd-a').value) || 2.00);
+      const oddB = Math.max(1.01, parseFloat(document.getElementById('calc-odd-b').value) || 2.00);
+
+      let stakeA = totalInput * (oddB / (oddA + oddB));
+      let stakeB = totalInput - stakeA;
+
+      if (strategy === 'rounded5') {
+        stakeA = Math.max(5, Math.round(stakeA / 5) * 5);
+        stakeB = Math.max(5, Math.round(stakeB / 5) * 5);
+      } else if (strategy === 'rounded10') {
+        stakeA = Math.max(10, Math.round(stakeA / 10) * 10);
+        stakeB = Math.max(10, Math.round(stakeB / 10) * 10);
+      } else {
+        stakeA = Number(stakeA.toFixed(2));
+        stakeB = Number((totalInput - stakeA).toFixed(2));
+      }
+
+      const actualInvested = Number((stakeA + stakeB).toFixed(2));
+      const returnA = stakeA * oddA;
+      const returnB = stakeB * oddB;
+
+      const profitOnlyA = returnA - actualInvested;
+      const profitOnlyB = returnB - actualInvested;
+      const profitDuploGreen = (returnA + returnB) - actualInvested;
+
+      const pctA = (profitOnlyA / actualInvested) * 100;
+      const pctB = (profitOnlyB / actualInvested) * 100;
+      const pctDG = (profitDuploGreen / actualInvested) * 100;
+
+      document.getElementById('calc-stake-a-badge').textContent = `Stake: ${formatBRL(stakeA)}`;
+      document.getElementById('calc-stake-b-badge').textContent = `Stake: ${formatBRL(stakeB)}`;
+      document.getElementById('calc-real-total').textContent = `Investimento Real: ${formatBRL(actualInvested)}`;
+
+      const elScenA = document.getElementById('res-scen-a');
+      elScenA.textContent = `${formatSignedBRL(profitOnlyA)} (${pctA >= 0 ? '+' : ''}${pctA.toFixed(2)}%)`;
+      elScenA.className = `font-num font-bold ${profitOnlyA >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const elScenB = document.getElementById('res-scen-b');
+      elScenB.textContent = `${formatSignedBRL(profitOnlyB)} (${pctB >= 0 ? '+' : ''}${pctB.toFixed(2)}%)`;
+      elScenB.className = `font-num font-bold ${profitOnlyB >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const elScenDG = document.getElementById('res-scen-dg');
+      elScenDG.textContent = `${formatSignedBRL(profitDuploGreen)} (+${pctDG.toFixed(1)}%)`;
+
+      latestCalcResult = {
+        stakeA,
+        stakeB,
+        actualInvested,
+        oddA,
+        oddB,
+        profitOnlyA: Number(profitOnlyA.toFixed(2)),
+        profitOnlyB: Number(profitOnlyB.toFixed(2)),
+        profitDuploGreen: Number(profitDuploGreen.toFixed(2))
+      };
+    }
+
+    function resetCalculator() {
+      state.currentCalcMeta = {
+        match: 'Operação Personalizada',
+        league: 'Basquete',
+        market: 'Totals / Spreads',
+        category: 'DG_SUREBET',
+        windowText: 'Janela manual'
+      };
+      document.getElementById('calc-match-label').textContent = state.currentCalcMeta.match;
+      document.getElementById('calc-meta-label').textContent = 'Basquete • Entrada Manual';
+      const pill = document.getElementById('calc-type-pill');
+      pill.textContent = 'DUPLO GREEN';
+      pill.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      document.getElementById('scen-dg-sub').textContent = 'Janela manual';
+      document.getElementById('calc-total-stake').value = 600;
+      document.getElementById('calc-book-a').value = state.myBookies[0]?.name || 'Bet365';
+      document.getElementById('calc-line-a').value = 'Under 224.5';
+      document.getElementById('calc-odd-a').value = '2.08';
+      document.getElementById('calc-book-b').value = state.myBookies[1]?.name || 'Betano';
+      document.getElementById('calc-line-b').value = 'Over 222.5';
+      document.getElementById('calc-odd-b').value = '2.02';
+      calculateMiddling();
+    }
+
+    // =========================================================================
+    // GESTÃO DE BANCA (BASE R$ 5.000) & SALDO POR CASA (2 CASAS)
+    // =========================================================================
+    function findMyBookieIndex(bookName) {
+      const target = (bookName || '').trim().toLowerCase();
+      if (!target) return -1;
+      return state.myBookies.findIndex(b => {
+        const bn = (b.name || '').trim().toLowerCase();
+        return bn && (bn === target || target.includes(bn) || bn.includes(target));
+      });
+    }
+
+    function registerBet() {
+      if (!latestCalcResult) calculateMiddling();
+
+      const bookA = document.getElementById('calc-book-a').value.trim() || 'Casa A';
+      const lineA = document.getElementById('calc-line-a').value.trim() || 'Linha A';
+      const bookB = document.getElementById('calc-book-b').value.trim() || 'Casa B';
+      const lineB = document.getElementById('calc-line-b').value.trim() || 'Linha B';
+
+      const idxA = findMyBookieIndex(bookA);
+      const idxB = findMyBookieIndex(bookB);
+
+      if (idxA !== -1) {
+        state.myBookies[idxA].balance = Number(Math.max(0, state.myBookies[idxA].balance - latestCalcResult.stakeA).toFixed(2));
+      }
+      if (idxB !== -1) {
+        state.myBookies[idxB].balance = Number(Math.max(0, state.myBookies[idxB].balance - latestCalcResult.stakeB).toFixed(2));
+      }
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' +
+                      now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const newBet = {
+        id: 'bet-' + Date.now(),
+        timestamp: dateStr,
+        match: state.currentCalcMeta.match,
+        league: state.currentCalcMeta.league,
+        market: state.currentCalcMeta.market,
+        bookA,
+        lineA,
+        oddA: latestCalcResult.oddA,
+        stakeA: latestCalcResult.stakeA,
+        trackedIdxA: idxA,
+        bookB,
+        lineB,
+        oddB: latestCalcResult.oddB,
+        stakeB: latestCalcResult.stakeB,
+        trackedIdxB: idxB,
+        totalStake: latestCalcResult.actualInvested,
+        profitOnlyA: latestCalcResult.profitOnlyA,
+        profitOnlyB: latestCalcResult.profitOnlyB,
+        profitDuploGreen: latestCalcResult.profitDuploGreen,
+        status: 'PENDENTE', // PENDENTE | GREEN_A | GREEN_B | DUPLO_GREEN | VOID
+        realizedProfit: 0
+      };
+
+      state.bets.unshift(newBet);
+      saveState();
+      renderAll();
+      showToast('Entrada registrada! Saldos das casas atualizados.', 'success');
+    }
+
+    function settleBet(betId, outcome) {
+      const bet = state.bets.find(b => b.id === betId);
+      if (!bet || bet.status !== 'PENDENTE') return;
+
+      let profit = 0;
+      if (outcome === 'GREEN_A') profit = bet.profitOnlyA;
+      if (outcome === 'GREEN_B') profit = bet.profitOnlyB;
+      if (outcome === 'DUPLO_GREEN') profit = bet.profitDuploGreen;
+      if (outcome === 'VOID') profit = 0;
+
+      // Credita retorno bruto nas casas correspondentes
+      const idxA = typeof bet.trackedIdxA === 'number' ? bet.trackedIdxA : findMyBookieIndex(bet.bookA);
+      const idxB = typeof bet.trackedIdxB === 'number' ? bet.trackedIdxB : findMyBookieIndex(bet.bookB);
+
+      if (idxA !== -1) {
+        let creditA = 0;
+        if (outcome === 'GREEN_A' || outcome === 'DUPLO_GREEN') creditA = bet.stakeA * bet.oddA;
+        else if (outcome === 'VOID') creditA = bet.stakeA;
+        state.myBookies[idxA].balance = Number((state.myBookies[idxA].balance + creditA).toFixed(2));
+      }
+
+      if (idxB !== -1) {
+        let creditB = 0;
+        if (outcome === 'GREEN_B' || outcome === 'DUPLO_GREEN') creditB = bet.stakeB * bet.oddB;
+        else if (outcome === 'VOID') creditB = bet.stakeB;
+        state.myBookies[idxB].balance = Number((state.myBookies[idxB].balance + creditB).toFixed(2));
+      }
+
+      bet.status = outcome;
+      bet.realizedProfit = Number(profit.toFixed(2));
+      state.bancaAtual = Number((state.bancaAtual + bet.realizedProfit).toFixed(2));
+
+      saveState();
+      renderAll();
+
+      if (outcome === 'DUPLO_GREEN') {
+        playAlertBeep();
+        showToast(`🔥 DUPLO GREEN LIQUIDADO! Lucro: ${formatSignedBRL(bet.realizedProfit)}`, 'success');
+      } else if (outcome === 'VOID') {
+        showToast('Operação encerrada como Reembolso/Void (R$ 0,00)', 'info');
+      } else {
+        showToast(`Operação liquidada (${formatSignedBRL(bet.realizedProfit)})`, 'info');
+      }
+    }
+
+    function deleteBet(betId) {
+      const idx = state.bets.findIndex(b => b.id === betId);
+      if (idx === -1) return;
+
+      const bet = state.bets[idx];
+      const idxA = typeof bet.trackedIdxA === 'number' ? bet.trackedIdxA : findMyBookieIndex(bet.bookA);
+      const idxB = typeof bet.trackedIdxB === 'number' ? bet.trackedIdxB : findMyBookieIndex(bet.bookB);
+
+      if (idxA !== -1) {
+        let netA = -bet.stakeA;
+        if (bet.status === 'GREEN_A' || bet.status === 'DUPLO_GREEN') netA += bet.stakeA * bet.oddA;
+        else if (bet.status === 'VOID') netA = 0;
+        state.myBookies[idxA].balance = Number(Math.max(0, state.myBookies[idxA].balance - netA).toFixed(2));
+      }
+
+      if (idxB !== -1) {
+        let netB = -bet.stakeB;
+        if (bet.status === 'GREEN_B' || bet.status === 'DUPLO_GREEN') netB += bet.stakeB * bet.oddB;
+        else if (bet.status === 'VOID') netB = 0;
+        state.myBookies[idxB].balance = Number(Math.max(0, state.myBookies[idxB].balance - netB).toFixed(2));
+      }
+
+      if (bet.status !== 'PENDENTE') {
+        state.bancaAtual = Number((state.bancaAtual - bet.realizedProfit).toFixed(2));
+      }
+
+      state.bets.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Operação excluída e saldos estornados', 'warning');
+    }
+
+    function updateBancaInicial(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      const diff = num - state.bancaInicial;
+      state.bancaInicial = Number(num.toFixed(2));
+      state.bancaAtual = Number((state.bancaAtual + diff).toFixed(2));
+      saveState();
+      renderAll();
+      showToast('Banca inicial atualizada', 'info');
+    }
+
+    function updateBancaAtualManual(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      state.bancaAtual = Number(num.toFixed(2));
+      saveState();
+      renderAll();
+      showToast('Saldo da banca atualizado', 'info');
+    }
+
+    function updateBookieName(index, newName) {
+      const clean = (newName || '').trim();
+      if (!clean || !state.myBookies[index]) return;
+      state.myBookies[index].name = clean;
+      saveState();
+      renderBookieBalances();
+      updateTwoBooksFilterLabel();
+      showToast(`Casa ${index + 1} atualizada para ${clean}`, 'info');
+    }
+
+    function updateBookieBalance(index, val) {
+      if (!state.myBookies[index]) return;
+      const num = parseFloat(val);
+      state.myBookies[index].balance = isNaN(num) || num < 0 ? 0 : Number(num.toFixed(2));
+      saveState();
+      renderBookieBalances();
+    }
+
+    function rebalanceTwoBookies() {
+      const half = Number((state.bancaAtual / 2).toFixed(2));
+      state.myBookies[0].balance = half;
+      state.myBookies[1].balance = Number((state.bancaAtual - half).toFixed(2));
+      saveState();
+      renderBookieBalances();
+      showToast(`Banca dividida 50/50 (${formatBRL(half)} em cada casa)`, 'success');
+    }
+
+    function updateTwoBooksFilterLabel() {
+      const opt = document.getElementById('opt-my-two-books');
+      if (!opt) return;
+      const n1 = state.myBookies[0]?.name || 'Casa 1';
+      const n2 = state.myBookies[1]?.name || 'Casa 2';
+      opt.textContent = `Apenas Minhas 2 Casas (${n1} x ${n2})`;
+    }
+
+    function renderBookieBalances() {
+      const grid = document.getElementById('bookie-balances-grid');
+      const totalEl = document.getElementById('total-bookies-balance');
+      grid.innerHTML = '';
+
+      const sum = state.myBookies.reduce((acc, b) => acc + (Number(b.balance) || 0), 0);
+
+      state.myBookies.forEach((bookie, index) => {
+        const amount = Number(bookie.balance) || 0;
+        const pctShare = sum > 0 ? Math.min(100, Math.round((amount / sum) * 100)) : 50;
+        // Alerta se abaixo de R$ 600 (margem mínima para cobrir entrada padrão sem travar)
+        const isLowLiquidity = amount < 600;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-4 border transition-all ${
+          isLowLiquidity
+            ? 'bg-amber-500/10 border-amber-500/50'
+            : 'bg-terminal-card border-terminal-border'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 flex-1">
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${index === 0 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'}">
+                CASA ${index + 1}
+              </span>
+              <input type="text" value="${bookie.name}" onchange="updateBookieName(${index}, this.value)"
+                class="bg-terminal-bg border border-terminal-border rounded-lg px-2.5 py-1 text-xs sm:text-sm font-extrabold text-white w-full focus:outline-none focus:border-emerald-500" />
+            </div>
+            ${
+              isLowLiquidity
+                ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">REBALANCEAR PIX</span>`
+                : `<span class="text-[10px] font-num font-bold text-emerald-400 whitespace-nowrap">${pctShare}% da banca</span>`
+            }
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-terminal-bg border border-terminal-border rounded-xl px-3 py-2">
+            <span class="text-xs font-num text-slate-400">R$</span>
+            <input type="number" step="50" value="${amount.toFixed(2)}" onchange="updateBookieBalance(${index}, this.value)"
+              class="w-full bg-transparent text-base sm:text-lg font-num font-extrabold text-white focus:outline-none focus:text-emerald-400" />
+          </div>
+
+          <div class="w-full h-1.5 bg-terminal-bg rounded-full overflow-hidden border border-terminal-border mt-2.5">
+            <div class="h-full ${isLowLiquidity ? 'bg-amber-400' : 'bg-emerald-500'} rounded-full transition-all" style="width: ${pctShare}%"></div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      totalEl.textContent = formatBRL(sum);
+    }
+
+    function renderGestao() {
+      const lucroTotal = Number((state.bancaAtual - state.bancaInicial).toFixed(2));
+      const roiPct = state.bancaInicial > 0 ? (lucroTotal / state.bancaInicial) * 100 : 0;
+
+      const settledBets = state.bets.filter(b => b.status !== 'PENDENTE');
+      const pendingBets = state.bets.filter(b => b.status === 'PENDENTE');
+      const winningBets = settledBets.filter(b => b.realizedProfit > 0 || b.status === 'DUPLO_GREEN');
+      const dgBets = state.bets.filter(b => b.status === 'DUPLO_GREEN');
+      const winRate = settledBets.length > 0 ? (winningBets.length / settledBets.length) * 100 : 0;
+
+      // Header KPIs
+      document.getElementById('header-banca-input').value = state.bancaAtual.toFixed(2);
+      const headerLucro = document.getElementById('header-lucro');
+      headerLucro.textContent = formatSignedBRL(lucroTotal);
+      headerLucro.className = `font-num font-bold text-sm sm:text-base mt-0.5 ${lucroTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('header-dg-count').textContent = dgBets.length;
+
+      const badgePend = document.getElementById('badge-pendentes');
+      if (pendingBets.length > 0) {
+        badgePend.textContent = pendingBets.length;
+        badgePend.classList.remove('hidden');
+      } else {
+        badgePend.classList.add('hidden');
+      }
+
+      // Aba Gestão KPIs
+      document.getElementById('kpi-banca-inicial').value = state.bancaInicial.toFixed(2);
+      document.getElementById('kpi-banca-atual').textContent = formatBRL(state.bancaAtual);
+
+      const kpiLucro = document.getElementById('kpi-lucro-total');
+      kpiLucro.textContent = formatSignedBRL(lucroTotal);
+      kpiLucro.className = `text-2xl font-num font-bold mt-2 ${lucroTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const kpiRoi = document.getElementById('kpi-roi-total');
+      kpiRoi.textContent = `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% sobre banca inicial`;
+      kpiRoi.className = `text-[11px] font-num mt-1 ${roiPct >= 0 ? 'text-emerald-400/80' : 'text-rose-400/80'}`;
+
+      document.getElementById('kpi-dg-rate').textContent = `${winRate.toFixed(1)}%`;
+      document.getElementById('kpi-dg-subtitle').textContent = `${dgBets.length} Duplo Greens • ${settledBets.length} liquidadas`;
+
+      renderBookieBalances();
+
+      // Tabela de Histórico
+      const tbody = document.getElementById('bets-table-body');
+      tbody.innerHTML = '';
+
+      if (state.bets.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 px-4 text-center text-slate-500">
+              Nenhuma entrada registrada ainda. Use a calculadora na aba <strong>Radar Real &amp; Calculadora</strong> para registrar suas operações.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      state.bets.forEach(bet => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-terminal-card/40 transition-colors';
+
+        let statusHtml = '';
+        if (bet.status === 'PENDENTE') {
+          statusHtml = `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="settleBet('${bet.id}', 'GREEN_A')" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 font-bold text-[10px] cursor-pointer">
+                Green Casa A
+              </button>
+              <button onclick="settleBet('${bet.id}', 'GREEN_B')" class="px-2 py-1 rounded bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 font-bold text-[10px] cursor-pointer">
+                Green Casa B
+              </button>
+              <button onclick="settleBet('${bet.id}', 'DUPLO_GREEN')" class="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10px] cursor-pointer">
+                🔥 DUPLO GREEN
+              </button>
+              <button onclick="settleBet('${bet.id}', 'VOID')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-[10px] cursor-pointer">
+                Reembolso/Void
+              </button>
+              <button onclick="deleteBet('${bet.id}')" class="px-2 py-1 rounded text-rose-400 hover:bg-rose-500/15 font-semibold text-[10px] cursor-pointer">
+                Excluir
+              </button>
+            </div>
+          `;
+        } else {
+          const badgeMap = {
+            GREEN_A: { label: 'Green Casa A', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+            GREEN_B: { label: 'Green Casa B', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+            DUPLO_GREEN: { label: '🔥 DUPLO GREEN', cls: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-extrabold' },
+            VOID: { label: 'Reembolso / Void', cls: 'bg-slate-800 text-slate-300 border-slate-700' }
+          };
+          const bInfo = badgeMap[bet.status] || badgeMap.VOID;
+          const resColor = bet.realizedProfit > 0 ? 'text-emerald-400' : bet.realizedProfit < 0 ? 'text-rose-400' : 'text-slate-400';
+
+          statusHtml = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-col">
+                <span class="inline-block px-2 py-0.5 rounded border text-[10px] w-fit ${bInfo.cls}">${bInfo.label}</span>
+                <span class="font-num font-bold text-xs mt-1 ${resColor}">${formatSignedBRL(bet.realizedProfit)}</span>
+              </div>
+              <button onclick="deleteBet('${bet.id}')" class="px-2 py-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 text-[10px] font-semibold cursor-pointer">
+                Excluir
+              </button>
+            </div>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-num text-slate-400 whitespace-nowrap">${bet.timestamp}</td>
+          <td class="py-3 px-4">
+            <div class="font-bold text-white">${bet.match}</div>
+            <div class="font-num text-[11px] text-slate-400 mt-0.5">${bet.lineA} <span class="text-slate-600">vs</span> ${bet.lineB}</div>
+          </td>
+          <td class="py-3 px-4 font-num text-[11px]">
+            <div class="text-sky-300">${bet.bookA}: ${formatBRL(bet.stakeA)} (@${bet.oddA.toFixed(2)})</div>
+            <div class="text-purple-300 mt-0.5">${bet.bookB}: ${formatBRL(bet.stakeB)} (@${bet.oddB.toFixed(2)})</div>
+          </td>
+          <td class="py-3 px-4 font-num font-bold text-white whitespace-nowrap">${formatBRL(bet.totalStake)}</td>
+          <td class="py-3 px-4 font-num font-extrabold text-emerald-400 whitespace-nowrap">${formatSignedBRL(bet.profitDuploGreen)}</td>
+          <td class="py-3 px-4">${statusHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      if (state.bets.length === 0) {
+        showToast('Nenhuma operação registrada para exportar', 'warning');
+        return;
+      }
+
+      const headers = ['Data/Hora', 'Jogo', 'Liga', 'Casa A', 'Linha A', 'Odd A', 'Stake A', 'Casa B', 'Linha B', 'Odd B', 'Stake B', 'Investido', 'Alvo Duplo Green', 'Status', 'Lucro Realizado'];
+      const rows = state.bets.map(b => [
+        `"${b.timestamp}"`,
+        `"${b.match}"`,
+        `"${b.league || ''}"`,
+        `"${b.bookA}"`,
+        `"${b.lineA}"`,
+        b.oddA.toFixed(2),
+        b.stakeA.toFixed(2),
+        `"${b.bookB}"`,
+        `"${b.lineB}"`,
+        b.oddB.toFixed(2),
+        b.stakeB.toFixed(2),
+        b.totalStake.toFixed(2),
+        b.profitDuploGreen.toFixed(2),
+        `"${b.status}"`,
+        b.realizedProfit.toFixed(2)
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `radar-duplo-green-${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Histórico exportado em CSV!', 'success');
+    }
+
+    // =========================================================================
+    // GRADE DIÁRIA & PRÓXIMOS JOGOS REAIS DA API
+    // =========================================================================
+    function renderRealGamesSchedule() {
+      const container = document.getElementById('real-games-schedule-list');
+      const countBadge = document.getElementById('real-games-count-badge');
+      const games = state.realGamesSchedule || [];
+
+      countBadge.textContent = `${games.length} jogo(s) carregado(s)`;
+      container.innerHTML = '';
+
+      if (games.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-terminal-card/60 border border-terminal-border rounded-xl p-6 text-center text-xs text-slate-400">
+            Conecte sua API Key e clique em <strong>Escanear Odds Reais Agora</strong> para listar os próximos jogos reais agendados nas ligas selecionadas.
+          </div>
+        `;
+        return;
+      }
+
+      const nowMs = Date.now();
+      games.forEach(ev => {
+        const isLive = new Date(ev.commenceTime).getTime() <= nowMs;
+        const card = document.createElement('div');
+        card.className = 'bg-terminal-card border border-terminal-border rounded-xl p-3.5 flex flex-col justify-between gap-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">${ev.leagueTitle}</span>
+            ${
+              isLive
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-400 border border-rose-500/40"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>AO VIVO</span>`
+                : `<span class="text-[11px] font-num font-semibold text-sky-300">${formatBrasiliaDateTime(ev.commenceTime)}</span>`
+            }
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-white">${ev.awayTeam} <span class="text-slate-500">x</span> ${ev.homeTeam}</div>
+          <div class="text-[10px] font-num text-slate-400">${ev.bookmakersCount} casas com cotações ativas</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    const scheduleData = [
+      {
+        league: 'NBA',
+        region: 'Estados Unidos',
+        peakWindow: '21:30 às 01:30 (Horário de Brasília)',
+        bestQuarters: 'Finais do 3º Quarto (~23h15) e 4º Quarto (~00h00 - 01h30)',
+        volume: 'Alta Liquidez (6 a 12 jogos/noite)',
+        liquidityLevel: 95,
+        notes: 'Melhor liga para limites altos e spreads de 2 a 3 pontos entre Bet365, Betano e Pinnacle nos últimos 4 minutos de jogo.'
+      },
+      {
+        league: 'NBB',
+        region: 'Brasil',
+        peakWindow: '19:30 às 22:00 (Terças, Quintas e Sábados)',
+        bestQuarters: '3º Quarto (~20h45) e 4º Quarto (~21h20)',
+        volume: 'Média Liquidez (2 a 5 jogos/rodada)',
+        liquidityLevel: 72,
+        notes: 'Casas europeias demoram mais para ajustar o ritmo de pontuação do NBB após pedidos de tempo técnico.'
+      },
+      {
+        league: 'Euroliga',
+        region: 'Europa',
+        peakWindow: '14:30 às 18:00 (Quintas e Sextas)',
+        bestQuarters: '3º Quarto (~15h45) e 4º Quarto (~16h30 - 17h45)',
+        volume: 'Alta Liquidez (4 a 6 jogos/dia)',
+        liquidityLevel: 88,
+        notes: 'Quartos de 10 minutos com forte intensidade defensiva no final; excelente janela vespertina antes da grade americana.'
+      },
+      {
+        league: 'NCAA',
+        region: 'Basquete Universitário EUA',
+        peakWindow: '21:00 às 00:30 (Quarta a Sábado)',
+        bestQuarters: 'Últimos 5 min do 2º Tempo (College usa 2 tempos de 20 min)',
+        volume: 'Volume Extremo (20 a 60 jogos/noite)',
+        liquidityLevel: 84,
+        notes: 'Por ter dezenas de jogos simultâneos, ocorrem atrasos frequentes de atualização de linha entre casas recreativas e asiáticas.'
+      }
+    ];
+
+    let activeLeagueFilter = 'TODAS';
+
+    function filterSchedule(league) {
+      activeLeagueFilter = league;
+      document.querySelectorAll('.league-filter-btn').forEach(btn => {
+        if (btn.dataset.league === league) {
+          btn.className = 'league-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-colors cursor-pointer';
+        } else {
+          btn.className = 'league-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-terminal-card text-slate-300 border border-terminal-border hover:border-slate-600 transition-colors cursor-pointer';
+        }
+      });
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const grid = document.getElementById('schedule-grid');
+      grid.innerHTML = '';
+
+      const filtered = activeLeagueFilter === 'TODAS'
+        ? scheduleData
+        : scheduleData.filter(s => s.league === activeLeagueFilter);
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-terminal-card border border-terminal-border rounded-2xl p-4 flex flex-col justify-between gap-4';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-extrabold text-xs">
+                  ${item.league}
+                </span>
+                <span class="text-xs text-slate-400">${item.region}</span>
+              </div>
+              <span class="text-[11px] font-num text-slate-400">${item.volume}</span>
+            </div>
+
+            <div class="mt-3 flex flex-col gap-2">
+              <div class="bg-terminal-bg border border-terminal-border rounded-xl p-2.5">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Horário de Pico (Brasília)</span>
+                <span class="text-xs sm:text-sm font-num font-bold text-white mt-0.5 block">${item.peakWindow}</span>
+              </div>
+
+              <div class="bg-terminal-bg border border-terminal-border rounded-xl p-2.5">
+                <span class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold block">Melhores Janelas de Entrada</span>
+                <span class="text-xs font-medium text-slate-200 mt-0.5 block">${item.bestQuarters}</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-400 mt-3 leading-relaxed">${item.notes}</p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Índice de Oportunidades Middling</span>
+              <span class="font-num font-bold text-emerald-400">${item.liquidityLevel}%</span>
+            </div>
+            <div class="w-full h-2 bg-terminal-bg rounded-full overflow-hidden border border-terminal-border">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: ${item.liquidityLevel}%"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS & INICIALIZAÇÃO
+    // =========================================================================
+    function switchTab(tabName) {
+      const views = ['radar', 'gestao', 'grade'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tab-btn-${v}`);
+        if (v === tabName) {
+          el.classList.remove('hidden');
+          if (v !== 'radar') el.classList.add('flex');
+          btn.classList.remove('border-transparent', 'text-slate-400');
+          btn.classList.add('border-emerald-500', 'text-emerald-400');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+          btn.classList.add('border-transparent', 'text-slate-400');
+          btn.classList.remove('border-emerald-500', 'text-emerald-400');
+        }
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('api-key-input').value = state.apiKey || DEFAULT_API_KEY;
+      document.getElementById('region-select').value = state.selectedRegion || 'eu';
+      document.getElementById('auto-refresh-select').value = String(state.autoRefreshSeconds || 0);
+
+      updateSoundUI();
+      updateConnectionHeaderUI();
+      updateTwoBooksFilterLabel();
+      renderLeagueSelector();
+      renderRadar();
+      calculateMiddling();
+      renderGestao();
+      renderRealGamesSchedule();
+      renderSchedule();
+
+      if (state.autoRefreshSeconds > 0 && state.apiKey) {
+        setAutoRefreshInterval(state.autoRefreshSeconds);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      // Dispara automaticamente a conexão e busca inicial da liga prioritária
+      connectAndFetchSports();
+    });
+  </script>
+</body>
+</html>
